@@ -17,14 +17,22 @@ namespace Y2Player.Library.FoldersAnalyzer
 
         public PathData LibraryScanner(string? folderPath = null)
         {
-            folderPath ??= currentDirectory;
+            if (string.IsNullOrWhiteSpace(folderPath))
+                throw new ArgumentException("Folder path is empty.");
 
             if (!Directory.Exists(folderPath))
-            {
                 throw new DirectoryNotFoundException(
                     $"Directory not found: {folderPath}"
                 );
-            }
+
+            folderPath ??= currentDirectory;
+
+            //if (!Directory.Exists(folderPath))
+            //{
+            //    throw new DirectoryNotFoundException(
+            //        $"Directory not found: {folderPath}"
+            //    );
+            //}
 
             string[] musicFormats =
             {

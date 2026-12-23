@@ -60,13 +60,14 @@ Sructure();
 void OpenFolder()
 {
     Console.WriteLine("Interact");
-    directoryInterface.OpenFolder(null);
+    directoryInterface.OpenFolder();
 }
 
 void ExitFolder()
 {
-    
-    //UpdateScanPath(Path.Combine(currentDirectory));
+
+    Console.WriteLine("Exit Directory");
+    directoryInterface.ExitFolder();
 
 }
 
@@ -74,21 +75,16 @@ while (true)
 {
     ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
 
-    if (keyInfo.Key == ConsoleKey.UpArrow)
-        break;
+    //if (keyInfo.Key == ConsoleKey.UpArrow)
+        
 
-    if (keyInfo.Key == ConsoleKey.DownArrow)
-        break;
+    //if (keyInfo.Key == ConsoleKey.DownArrow)
+       
 
     if (keyInfo.Key == ConsoleKey.Enter)
         OpenFolder();
 
     if (keyInfo.Key == ConsoleKey.Backspace)
         ExitFolder();
-
-
-    
 }
-
-
 
