@@ -8,7 +8,7 @@ namespace Y2Player.Library.FoldersAnalyzer
     {
         private readonly ScanPath scanner;
 
-
+        public string FolderPath { get; set; }
         public string ActiveItem { get; private set; } = string.Empty;
 
         public ScanPath.PathData CurrentPathData { get; private set; }
@@ -17,37 +17,35 @@ namespace Y2Player.Library.FoldersAnalyzer
         {
             this.scanner = scanner;
             CurrentPathData = UpdateScanPath(initialPath);
+
+            // Определение базового пути (папки из конфига)
+            FolderPath = scanner.LibraryScanner().CurrentDirectory;
         }
 
-        //string folderPath { get; set; } = string.Empty;
-
+        
 
         public ScanPath.PathData UpdateScanPath(string folderPath)
         {
 
-            ScanPath.PathData pathData = scanner.LibraryScanner(folderPath);
+            CurrentPathData = scanner.LibraryScanner(folderPath);
 
-            //foreach (var folder in PathData.Folders)
-            //{
-            //    Console.WriteLine("Папка: " + Path.GetFileName(folder));
-            //}
+            var firstFolder = CurrentPathData.Folders.FirstOrDefault();
 
-            //foreach (var file in PathData.Files)
-            //{
-            //    Console.WriteLine("Файл:" + Path.GetFileName(file));
-            //}
-
-            this.ActiveItem = Path.GetFileName(pathData.Folders.First()) ?? string.Empty;
+            ActiveItem = firstFolder != null
+                ? Path.GetFileName(firstFolder)
+                : string.Empty;
 
             Console.WriteLine("Active Item: " + ActiveItem);
 
             Console.WriteLine("Current Directory " + folderPath);
+            FolderPath = folderPath;
 
-            return pathData;
+
+            return CurrentPathData;
         }
 
 
-        public void OpenFolder(string? folderName)
+        public void OpenFolder(string? folderName = null)
         {
             folderName ??= ActiveItem;
 
@@ -58,16 +56,35 @@ namespace Y2Player.Library.FoldersAnalyzer
             }
 
 
-
-            string folderPath = Path.Combine(scanner.LibraryScanner().CurrentDirectory, folderName);
-            //ScanPath.PathData pathData = scanner.LibraryScanner(folderPath);
+            FolderPath = Path.Combine(FolderPath ,folderName);
 
 
-            Console.WriteLine("Folder Name" + folderName);
-            Console.WriteLine("Await Directory" + Path.Combine(scanner.LibraryScanner().CurrentDirectory, folderName));
-            Console.WriteLine("Current Directory " + folderPath);
+            Console.WriteLine("Folder Name: " + folderName);
+            Console.WriteLine("Await Directory " + FolderPath);
 
-            UpdateScanPath(folderPath);
+
+            //Console.WriteLine("Дирректория до " + scanner.LibraryScanner(FolderPath).CurrentDirectory);
+            //scanner.LibraryScanner(FolderPath).CurrentDirectory = FolderPath;
+
+            //Console.WriteLine("Дирректория после " + scanner.LibraryScanner(FolderPath).CurrentDirectory);
+
+            UpdateScanPath(FolderPath);
+        }
+
+        public void ExitFolder()
+        {
+            
+            string? parentDirectory = Directory.GetParent(FolderPath)?.FullName;
+
+            if(parentDirectory == null)
+            {
+                Console.WriteLine("No parent directory found.");
+                return;
+            }
+
+            Console.WriteLine("Parent Directory: " + parentDirectory);
+
+            UpdateScanPath(parentDirectory);
         }
 
         //public DirectoryData { get; } = new UpdateScanPath();
