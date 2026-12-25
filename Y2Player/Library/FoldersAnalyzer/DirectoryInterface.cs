@@ -8,8 +8,10 @@ namespace Y2Player.Library.FoldersAnalyzer
     {
         private readonly ScanPath scanner;
 
-        public string FolderPath { get; set; }
-        public string ActiveItem { get; private set; } = string.Empty;
+        public string ItemPath { get; set; }
+        public ScanPath.DirectoryItem ActiveItem { get; private set; }
+
+        public int CurrentIndex { get; private set; } = 0;
 
         public ScanPath.PathData CurrentPathData { get; private set; }
 
@@ -19,7 +21,7 @@ namespace Y2Player.Library.FoldersAnalyzer
             CurrentPathData = UpdateScanPath(initialPath);
 
             // Определение базового пути (папки из конфига)
-            FolderPath = scanner.LibraryScanner().CurrentDirectory;
+            ItemPath = scanner.LibraryScanner(initialPath).CurrentDirectory;
         }
 
         
@@ -27,54 +29,82 @@ namespace Y2Player.Library.FoldersAnalyzer
         public ScanPath.PathData UpdateScanPath(string folderPath)
         {
 
+            ItemPath = folderPath;
+
             CurrentPathData = scanner.LibraryScanner(folderPath);
+            
 
-            var firstFolder = CurrentPathData.Folders.FirstOrDefault();
+            var firstFolder = CurrentPathData.AllItems.FirstOrDefault();
+            //CurrentIndex = firstFolder != null ? 0 : -1;
+            Console.WriteLine(firstFolder);
+            //Console.WriteLine(firstFolder);
 
-            ActiveItem = firstFolder != null
-                ? Path.GetFileName(firstFolder)
-                : string.Empty;
+            if (firstFolder == null)
+            {
+                Console.WriteLine("Эта папка пуста");
+                return CurrentPathData;
+                
+            }
+            else
+            {
+                ActiveItem = firstFolder;
 
-            Console.WriteLine("Active Item: " + ActiveItem);
+                Console.WriteLine("Active Item: " + ActiveItem.Name);
 
-            Console.WriteLine("Current Directory " + folderPath);
-            FolderPath = folderPath;
+                foreach (ScanPath.DirectoryItem AllItems in CurrentPathData.AllItems)
+                    Console.WriteLine("item: " + AllItems.Path);
 
+                Console.WriteLine("Current Directory " + folderPath);
+            }
+
+
+            
+
+            
+            
+
+            
 
             return CurrentPathData;
         }
 
 
-        public void OpenFolder(string? folderName = null)
+        public void InteractItem(ScanPath.DirectoryItem? item = null)
         {
-            folderName ??= ActiveItem;
 
 
-            if (string.IsNullOrEmpty(folderName))
+            //ItemName ??= ActiveItem;
+
+            if(item == null)
+            {
+                item = CurrentPathData.AllItems.FirstOrDefault(x => x.Name == ActiveItem.Name);
+            }
+
+            
+            if(item == null || !item.IsFolder)
             {
                 return;
             }
 
+            ItemPath = item.Path;
 
-            FolderPath = Path.Combine(FolderPath ,folderName);
-
-
-            Console.WriteLine("Folder Name: " + folderName);
-            Console.WriteLine("Await Directory " + FolderPath);
+            Console.WriteLine("Folder Name: " + item);
+            Console.WriteLine("Await Directory " + ItemPath);
 
 
+            
             //Console.WriteLine("Дирректория до " + scanner.LibraryScanner(FolderPath).CurrentDirectory);
             //scanner.LibraryScanner(FolderPath).CurrentDirectory = FolderPath;
 
             //Console.WriteLine("Дирректория после " + scanner.LibraryScanner(FolderPath).CurrentDirectory);
 
-            UpdateScanPath(FolderPath);
+            UpdateScanPath(ItemPath);
         }
 
         public void ExitFolder()
         {
             
-            string? parentDirectory = Directory.GetParent(FolderPath)?.FullName;
+            string? parentDirectory = Directory.GetParent(ItemPath)?.FullName;
 
             if(parentDirectory == null)
             {
@@ -87,8 +117,67 @@ namespace Y2Player.Library.FoldersAnalyzer
             UpdateScanPath(parentDirectory);
         }
 
-        //public DirectoryData { get; } = new UpdateScanPath();
 
+        public void MoveUp()
+        {
+
+            if (CurrentPathData.AllItems.Count == 0)
+            {
+                Console.WriteLine("В папке нет предметов");
+                return;
+            }
+
+            CurrentIndex = CurrentPathData.AllItems.FindIndex(
+               folder => folder.Name == ActiveItem.Name
+            );
+
+
+            Console.WriteLine("Count in folders: " + CurrentPathData.AllItems.Count);
+            Console.WriteLine("Current Index: " + CurrentIndex);
+
+
+            if (CurrentIndex <= 0)
+            {
+                Console.WriteLine("Верх списка");
+                return;
+            }
+
+            CurrentIndex = CurrentIndex - 1;
+
+            ActiveItem = CurrentPathData.AllItems[CurrentIndex];
+        }
+
+
+        public void MoveDown()
+        {
+
+
+            if (CurrentPathData.AllItems.Count == 0)
+            {
+                Console.WriteLine("В папке нет предметов");
+                return;
+            }
+
+
+            CurrentIndex = CurrentPathData.AllItems.FindIndex(
+                item => item.Name == ActiveItem.Name
+            );
+          
+            Console.WriteLine("Count in folders: " + CurrentPathData.AllItems.Count);
+
+
+            if (CurrentIndex >= CurrentPathData.AllItems.Count - 1)
+            {
+                Console.WriteLine("Верх списка");
+                return;
+            }
+
+            CurrentIndex++;
+
+            Console.WriteLine("Current Index: " + CurrentIndex);
+
+            ActiveItem = CurrentPathData.AllItems[CurrentIndex];
+        }
     }
 
 }
