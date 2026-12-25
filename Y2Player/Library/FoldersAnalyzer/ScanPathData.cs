@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using TextMateSharp.Internal.Parser;
 
 namespace Y2Player.Library.FoldersAnalyzer
 {
@@ -27,13 +28,6 @@ namespace Y2Player.Library.FoldersAnalyzer
 
             folderPath ??= currentDirectory;
 
-            //if (!Directory.Exists(folderPath))
-            //{
-            //    throw new DirectoryNotFoundException(
-            //        $"Directory not found: {folderPath}"
-            //    );
-            //}
-
             string[] musicFormats =
             {
                 "*.mp3", "*.wav", "*.flac",
@@ -49,6 +43,7 @@ namespace Y2Player.Library.FoldersAnalyzer
             var folders = Directory
                 .EnumerateDirectories(folderPath, "*", searchOptions)
                 .OrderBy(Path.GetFileName)
+                .Select(folder =>new DirectoryItem(folder, true))
                 .ToList();
 
             var files = musicFormats
@@ -58,13 +53,15 @@ namespace Y2Player.Library.FoldersAnalyzer
                     searchOptions
                 ))
                 .OrderBy(Path.GetFileName)
+                .Select(file => new DirectoryItem(file, false))
                 .ToList();
+
 
             return new PathData
             {
                 CurrentDirectory = folderPath,
                 Folders = folders,
-                Files = files
+                Files = files,
             };
         }
 
@@ -72,10 +69,34 @@ namespace Y2Player.Library.FoldersAnalyzer
         {
             public string CurrentDirectory { get; set; } = string.Empty;
 
-            public List<string> Folders { get; set; } = new();
+            public List<DirectoryItem> Folders { get; set; } = new();
 
-            public List<string> Files { get; set; } = new();
+            public List<DirectoryItem> Files { get; set; } = new();
+
+            public List<DirectoryItem> AllItems => Folders.Concat(Files).ToList();
+
+
         }
+
+
+        public class DirectoryItem
+        {
+            public string Name { get; set; }
+            public string Path { get; set; }
+
+            public bool IsFolder { get; set; }
+
+            public DirectoryItem(string path, bool isFolder)
+            {
+                Name = System.IO.Path.GetFileName(path);
+                Path = path;
+                IsFolder = isFolder;
+            }
+
+
+        }
+
+
     }
     
 }
