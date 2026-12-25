@@ -57,34 +57,20 @@ Sructure();
 
 //UpdateScanPath(config.GetValue<string>("LibraryPath") ?? string.Empty);
 
-void OpenFolder()
-{
-    Console.WriteLine("Interact");
-    directoryInterface.OpenFolder();
-}
-
-void ExitFolder()
-{
-
-    Console.WriteLine("Exit Directory");
-    directoryInterface.ExitFolder();
-
-}
-
 while (true)
 {
     ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
 
-    //if (keyInfo.Key == ConsoleKey.UpArrow)
-        
+    if (keyInfo.Key == ConsoleKey.UpArrow)
+        directoryInterface.MoveUp();
 
-    //if (keyInfo.Key == ConsoleKey.DownArrow)
-       
+    if (keyInfo.Key == ConsoleKey.DownArrow)
+        directoryInterface.MoveDown();
 
     if (keyInfo.Key == ConsoleKey.Enter)
-        OpenFolder();
+        directoryInterface.InteractItem();
 
     if (keyInfo.Key == ConsoleKey.Backspace)
-        ExitFolder();
+        directoryInterface.ExitFolder();
 }
 
