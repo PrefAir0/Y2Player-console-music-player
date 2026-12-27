@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Y2Player.Library.Playback;
 
 namespace Y2Player.Library.FoldersAnalyzer
 {
@@ -20,8 +21,9 @@ namespace Y2Player.Library.FoldersAnalyzer
             this.scanner = scanner;
             CurrentPathData = UpdateScanPath(initialPath);
 
-            // Определение базового пути (папки из конфига)
             ItemPath = scanner.LibraryScanner(initialPath).CurrentDirectory;
+
+   
         }
 
         
@@ -35,9 +37,7 @@ namespace Y2Player.Library.FoldersAnalyzer
             
 
             var firstFolder = CurrentPathData.AllItems.FirstOrDefault();
-            //CurrentIndex = firstFolder != null ? 0 : -1;
             Console.WriteLine(firstFolder);
-            //Console.WriteLine(firstFolder);
 
             if (firstFolder == null)
             {
@@ -72,33 +72,35 @@ namespace Y2Player.Library.FoldersAnalyzer
         public void InteractItem(ScanPath.DirectoryItem? item = null)
         {
 
-
-            //ItemName ??= ActiveItem;
-
             if(item == null)
             {
                 item = CurrentPathData.AllItems.FirstOrDefault(x => x.Name == ActiveItem.Name);
             }
 
-            
-            if(item == null || !item.IsFolder)
+            if (item == null)
             {
                 return;
             }
 
+
+
             ItemPath = item.Path;
+
+
+            if (!item.IsFolder)
+            {
+                
+                
+                return;
+            }
 
             Console.WriteLine("Folder Name: " + item);
             Console.WriteLine("Await Directory " + ItemPath);
 
+           
+            UpdateScanPath(ItemPath);
 
             
-            //Console.WriteLine("Дирректория до " + scanner.LibraryScanner(FolderPath).CurrentDirectory);
-            //scanner.LibraryScanner(FolderPath).CurrentDirectory = FolderPath;
-
-            //Console.WriteLine("Дирректория после " + scanner.LibraryScanner(FolderPath).CurrentDirectory);
-
-            UpdateScanPath(ItemPath);
         }
 
         public void ExitFolder()
@@ -147,7 +149,6 @@ namespace Y2Player.Library.FoldersAnalyzer
             ActiveItem = CurrentPathData.AllItems[CurrentIndex];
         }
 
-
         public void MoveDown()
         {
 
@@ -168,7 +169,7 @@ namespace Y2Player.Library.FoldersAnalyzer
 
             if (CurrentIndex >= CurrentPathData.AllItems.Count - 1)
             {
-                Console.WriteLine("Верх списка");
+                Console.WriteLine("Низ списка");
                 return;
             }
 
