@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using TextMateSharp.Internal.Parser;
+using Y2Player.Library.Scanning;
 
 namespace Y2Player.Library.FoldersAnalyzer
 {
@@ -17,14 +19,15 @@ namespace Y2Player.Library.FoldersAnalyzer
 
         public PathData LibraryScanner(string? folderPath = null)
         {
-            folderPath ??= currentDirectory;
+            if (string.IsNullOrWhiteSpace(folderPath))
+                throw new ArgumentException("Folder path is empty.");
 
             if (!Directory.Exists(folderPath))
-            {
                 throw new DirectoryNotFoundException(
                     $"Directory not found: {folderPath}"
                 );
-            }
+
+            folderPath ??= currentDirectory;
 
             string[] musicFormats =
             {
@@ -41,6 +44,7 @@ namespace Y2Player.Library.FoldersAnalyzer
             var folders = Directory
                 .EnumerateDirectories(folderPath, "*", searchOptions)
                 .OrderBy(Path.GetFileName)
+                .Select(folder =>new DirectoryItem(folder, true))
                 .ToList();
 
             var files = musicFormats
@@ -50,24 +54,21 @@ namespace Y2Player.Library.FoldersAnalyzer
                     searchOptions
                 ))
                 .OrderBy(Path.GetFileName)
+                .Select(file => new DirectoryItem(file, false))
                 .ToList();
+
 
             return new PathData
             {
                 CurrentDirectory = folderPath,
                 Folders = folders,
-                Files = files
+                Files = files,
             };
         }
 
-        public class PathData
-        {
-            public string CurrentDirectory { get; set; } = string.Empty;
+        
 
-            public List<string> Folders { get; set; } = new();
 
-            public List<string> Files { get; set; } = new();
-        }
     }
     
 }

@@ -9,6 +9,7 @@ using TagLib.Ape;
 using System.Security.Cryptography.X509Certificates;
 using Y2Player.Library.FoldersAnalyzer;
 using Onigwrap;
+using Y2Player.Library.Navigaator;
 
 
 
@@ -21,7 +22,7 @@ var config = new ConfigurationBuilder()
 
 
 
-DirectoryInterface directoryInterface = new DirectoryInterface(new ScanPath(config), config.GetValue<string>("LibraryPath") ?? string.Empty); 
+DirectoryNavigator directoryInterface = new DirectoryNavigator(new ScanPath(config), config.GetValue<string>("LibraryPath") ?? string.Empty); 
 
 
 void Sructure()
@@ -57,107 +58,20 @@ Sructure();
 
 //UpdateScanPath(config.GetValue<string>("LibraryPath") ?? string.Empty);
 
-void OpenFolder()
-{
-    Console.WriteLine("Interact");
-    directoryInterface.OpenFolder(null);
-}
-
-void ExitFolder()
-{
-    
-    //UpdateScanPath(Path.Combine(currentDirectory));
-
-}
-
 while (true)
 {
     ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
 
     if (keyInfo.Key == ConsoleKey.UpArrow)
-        break;
+        directoryInterface.MoveUp();
 
     if (keyInfo.Key == ConsoleKey.DownArrow)
-        break;
+        directoryInterface.MoveDown();
 
     if (keyInfo.Key == ConsoleKey.Enter)
-        OpenFolder();
+        directoryInterface.InteractItem();
 
     if (keyInfo.Key == ConsoleKey.Backspace)
-        ExitFolder();
-
-
-    
-}
-
-
-class DirectoryInterface
-{
-    private readonly ScanPath scanner;
-
-    
-    public string ActiveItem { get; private set; } = string.Empty;
-
-    public ScanPath.PathData CurrentPathData { get; private set; }
-
-    public DirectoryInterface(ScanPath scanner, string initialPath)
-    {
-        this.scanner = scanner;
-        CurrentPathData = UpdateScanPath(initialPath);
-    }
-
-    //string folderPath { get; set; } = string.Empty;
-
-
-    public ScanPath.PathData UpdateScanPath(string folderPath)
-    {
-
-        ScanPath.PathData pathData = scanner.LibraryScanner(folderPath);
-
-        //foreach (var folder in PathData.Folders)
-        //{
-        //    Console.WriteLine("Папка: " + Path.GetFileName(folder));
-        //}
-
-        //foreach (var file in PathData.Files)
-        //{
-        //    Console.WriteLine("Файл:" + Path.GetFileName(file));
-        //}
-
-        this.ActiveItem = Path.GetFileName(pathData.Folders.First()) ?? string.Empty;
-
-        Console.WriteLine("Active Item: " + ActiveItem);
-
-        Console.WriteLine("Current Directory " + folderPath);
-
-        return pathData;
-    }
-
-    
-    public void OpenFolder(string? folderName)
-    {
-        folderName ??= ActiveItem;
-
-
-        if(string.IsNullOrEmpty(folderName))
-        {
-            return;
-        }
-        
-
-
-        string folderPath = Path.Combine(scanner.LibraryScanner().CurrentDirectory, folderName);
-        //ScanPath.PathData pathData = scanner.LibraryScanner(folderPath);
-
-
-        Console.WriteLine("Folder Name" + folderName);
-        Console.WriteLine("Await Directory" + Path.Combine(scanner.LibraryScanner().CurrentDirectory, folderName));
-        Console.WriteLine("Current Directory " + folderPath);
-
-        UpdateScanPath(folderPath);
-    }
-
-    //public DirectoryData { get; } = new UpdateScanPath();
-
+        directoryInterface.ExitFolder();
 }
 
