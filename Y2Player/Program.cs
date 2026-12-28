@@ -9,6 +9,7 @@ using TagLib.Ape;
 using System.Security.Cryptography.X509Certificates;
 using Y2Player.Library.FoldersAnalyzer;
 using Onigwrap;
+using Y2Player.Library.Navigaator;
 
 
 
@@ -21,7 +22,7 @@ var config = new ConfigurationBuilder()
 
 
 
-DirectoryInterface directoryInterface = new DirectoryInterface(new ScanPath(config), config.GetValue<string>("LibraryPath") ?? string.Empty); 
+DirectoryNavigator directoryInterface = new DirectoryNavigator(new ScanPath(config), config.GetValue<string>("LibraryPath") ?? string.Empty); 
 
 
 void Sructure()
