@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TextMateSharp.Internal.Parser;
+using Y2Player.Library.Scanning;
 
 namespace Y2Player.Library.FoldersAnalyzer
 {
@@ -65,36 +66,7 @@ namespace Y2Player.Library.FoldersAnalyzer
             };
         }
 
-        public class PathData
-        {
-            public string CurrentDirectory { get; set; } = string.Empty;
-
-            public List<DirectoryItem> Folders { get; set; } = new();
-
-            public List<DirectoryItem> Files { get; set; } = new();
-
-            public List<DirectoryItem> AllItems => Folders.Concat(Files).ToList();
-
-
-        }
-
-
-        public class DirectoryItem
-        {
-            public string Name { get; set; }
-            public string Path { get; set; }
-
-            public bool IsFolder { get; set; }
-
-            public DirectoryItem(string path, bool isFolder)
-            {
-                Name = System.IO.Path.GetFileName(path);
-                Path = path;
-                IsFolder = isFolder;
-            }
-
-
-        }
+        
 
 
     }
