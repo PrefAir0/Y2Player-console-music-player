@@ -3,19 +3,18 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TextMateSharp.Internal.Parser;
-using Y2Player.Library.Scanning;
 
-namespace Y2Player.Library.FoldersAnalyzer
+namespace Y2Player.Library.FolderLogic.Scanning
 {
     internal class ScanPath
     {
-        private readonly string currentDirectory;
+        private readonly string? CurrentDirectory;
 
-        public ScanPath(IConfiguration config)
-        {
-            currentDirectory = config.GetValue<string>("LibraryPath")
-                ?? string.Empty;
-        }
+        //public ScanPath(string currentDirectory)
+        //{
+
+        //    CurrentDirectory = currentDirectory;
+        //}
 
         public PathData LibraryScanner(string? folderPath = null)
         {
@@ -26,8 +25,9 @@ namespace Y2Player.Library.FoldersAnalyzer
                 throw new DirectoryNotFoundException(
                     $"Directory not found: {folderPath}"
                 );
+            
 
-            folderPath ??= currentDirectory;
+            folderPath ??= CurrentDirectory;
 
             string[] musicFormats =
             {

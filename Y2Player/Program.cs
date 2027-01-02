@@ -7,9 +7,10 @@ using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.Configuration;
 using TagLib.Ape;
 using System.Security.Cryptography.X509Certificates;
-using Y2Player.Library.FoldersAnalyzer;
+using Y2Player.Library.FolderLogic.Scanning;
 using Onigwrap;
 using Y2Player.Library.Navigaator;
+using Y2Player.Library.FolderLogic.RootLib;
 
 
 
@@ -18,12 +19,7 @@ var config = new ConfigurationBuilder()
     .AddJsonFile("config.json", optional: false, reloadOnChange: true)
     .Build();
 
-
-
-
-
-DirectoryNavigator directoryInterface = new DirectoryNavigator(new ScanPath(config), config.GetValue<string>("LibraryPath") ?? string.Empty); 
-
+DirectoryNavigator directoryNavigator = new DirectoryNavigator(config); 
 
 void Sructure()
 {
@@ -48,7 +44,6 @@ void Sructure()
                 .SplitColumns(
                 )
         );
-
     AnsiConsole.Write(layout);
 }
 Sructure();
@@ -63,15 +58,15 @@ while (true)
     ConsoleKeyInfo keyInfo = Console.ReadKey(intercept: true);
 
     if (keyInfo.Key == ConsoleKey.UpArrow)
-        directoryInterface.MoveUp();
+        directoryNavigator.MoveUp();
 
     if (keyInfo.Key == ConsoleKey.DownArrow)
-        directoryInterface.MoveDown();
+        directoryNavigator.MoveDown();
 
     if (keyInfo.Key == ConsoleKey.Enter)
-        directoryInterface.InteractItem();
+        directoryNavigator.InteractItem();
 
     if (keyInfo.Key == ConsoleKey.Backspace)
-        directoryInterface.ExitFolder();
+        directoryNavigator.ExitFolder();
 }
 

@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Y2Player.Library.FoldersAnalyzer;
 using Y2Player.Library.Playback;
-using Y2Player.Library.Scanning;
+using Y2Player.Library.FolderLogic.Scanning;
+using Y2Player.Library.FolderLogic.RootLib;
+using Microsoft.Extensions.Configuration;
 
 namespace Y2Player.Library.Navigaator
 {
@@ -11,15 +12,25 @@ namespace Y2Player.Library.Navigaator
     {
         private readonly ScanPath scanner;
 
+        // Сканер общей директории
+        private readonly RootPathData hub;
+
+        // Индекс выбранного 
         public int CurrentIndex { get; private set; } = 0;
 
+        // Выбранная root директория
+        public RootData CurrentRootDirectory { get; private set; }
+
+        public RootData Hub { get; private set; }
         public PathData CurrentPathData { get; private set; }
 
-        public DirectoryNavigator(ScanPath scanner, string initialPath)
+        public DirectoryNavigator(IConfiguration config)
         {
-            this.scanner = scanner;
-            CurrentPathData = UpdateScanPath(initialPath);
 
+            this.hub = new RootPathData(config);
+            this.scanner = new ScanPath();
+
+            CurrentPathData = hub.ScanRoot();
         }
 
         public DirectoryItem? SelectedItem { get
@@ -61,11 +72,14 @@ namespace Y2Player.Library.Navigaator
         }
 
 
+        // Запуск взаимодействия с песней или открытие папки
         public DirectoryItem? InteractItem(DirectoryItem? item = null)
         {
 
+            // Переменная содержащая выбранный элемент
             var taraget = item ?? SelectedItem;
 
+            // Проверка на отсутствия выбранного элемента
             if (taraget is null) return null;
 
             // Возращает null если это папка и открывает её
@@ -81,12 +95,14 @@ namespace Y2Player.Library.Navigaator
             
         }
 
+        // Выход из текущей директории в родительскую или root
         public void ExitFolder()
         {
             // TODO Позже необходимо при выходе из директории указанной в конфиге открывать HUB со всеми добавленными ссылками
             var exitedPath = CurrentPathData.CurrentDirectory;
             var parent = Directory.GetParent(CurrentPathData.CurrentDirectory)?.FullName;
 
+            // Если родительской директории нет , то открываем HUB
             if (parent is null)
             {
                 // TODO: открыть HUB
@@ -98,8 +114,7 @@ namespace Y2Player.Library.Navigaator
             CurrentIndex = (CurrentPathData.AllItems.FindIndex(x => x.Path == exitedPath));
         }
 
-
-
+        // Движение вверх по списку из доступных директорий
         public void MoveUp()
         {
 
@@ -115,9 +130,9 @@ namespace Y2Player.Library.Navigaator
             Console.WriteLine("Current Index: " + CurrentIndex);
         }
 
+        // Движение вниз по списку из доступных директорий
         public void MoveDown()
         {
-
             Console.WriteLine("Count in folders: " + CurrentPathData.AllItems.Count);
 
 

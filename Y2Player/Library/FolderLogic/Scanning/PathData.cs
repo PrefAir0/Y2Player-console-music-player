@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using static Y2Player.Library.FoldersAnalyzer.ScanPath;
+using static Y2Player.Library.FolderLogic.Scanning.ScanPath;
 
-namespace Y2Player.Library.Scanning
+namespace Y2Player.Library.FolderLogic.Scanning
 {
     internal class PathData
     {
